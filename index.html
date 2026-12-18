@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Between Tides: compare the home you can afford with the day you’ll actually live</title>
+<meta name="description" content="A fictional Mumbai story and a working tool for comparing rent and the whole commute before you sign a lease. By Anushka Jain, City of Experiences.">
+<link rel="preload" href="assets/img/p01-rent-increase.jpg" as="image">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<a class="skip" href="#stage">Skip to the story</a>
+
+<header class="top">
+  <button class="mark" type="button" onclick="App.goStory(0)" aria-label="Between Tides, back to the opening">Between Tides</button>
+  <nav class="route" aria-label="Story progress"><ol id="routeStops"></ol></nav>
+  <div class="tools">
+    <div class="switch" id="modeSwitch" role="group" aria-label="Mode">
+      <button type="button" id="modeStory" aria-pressed="true" onclick="App.setMode('story')">Story</button>
+      <button type="button" id="modeCalc" aria-pressed="false" onclick="App.setMode('calc')">Try my numbers</button>
+    </div>
+    <button type="button" class="tool" onclick="App.openWhy()" aria-haspopup="dialog">Why this matters</button>
+    <button type="button" class="tool" onclick="App.restoreExample()" title="Restore the 20-day story example (shortcut: Shift + R)">Reset example</button>
+    <button type="button" class="tool" id="presentBtn" aria-pressed="false" onclick="App.togglePresent()">Present</button>
+  </div>
+</header>
+
+<main id="stage" tabindex="-1">
+<!-- 01 THE RENT INCREASE -->
+<section class="scene s1" data-scene="0" aria-labelledby="h1">
+  <figure class="plate"><img src="assets/img/p01-rent-increase.jpg" srcset="assets/img/p01-rent-increase-720.jpg 720w, assets/img/p01-rent-increase.jpg 1122w" sizes="(max-width: 900px) 100vw, 48vw" width="1122" height="1402" alt="Aarya at her desk at night under a brass lamp, frowning at her teal phone, a sketchbook and keys beside her."></figure>
+  <div class="panel">
+    <p class="eyebrow">Mumbai · 2026</p>
+    <h1 id="h1" class="title" tabindex="-1">Between Tides</h1>
+    <p class="prop">Compare the home you can afford with the day you’ll actually live.</p>
+    <div class="note-wrap">
+      <button type="button" class="note-fold" id="noteBtn" aria-expanded="false" aria-controls="noteText" onclick="App.readNote()">
+        <span class="note-flap" aria-hidden="true"></span><span>Read the message</span>
+      </button>
+      <div class="note" id="noteText" hidden>
+        <p class="note-from">From the landlord</p>
+        <p class="note-msg">“The rent goes up next month. Can you let me know by Friday?”</p>
+      </div>
+    </div>
+    <p class="story-line" id="evenings" hidden>Aarya has three evenings to decide whether to stay.</p>
+    <div class="actions">
+      <button type="button" class="primary" onclick="App.goStory(1)">Compare two homes</button>
+      <button type="button" class="link" onclick="App.setMode('calc')">Try my numbers</button>
+    </div>
+    <p class="fine">Aarya is a fictional character. Rents, fares and journey times in this story are illustrative.</p>
+  </div>
+</section>
+
+<!-- 02 A PROMISING ALTERNATIVE -->
+<section class="scene s2" data-scene="1" aria-labelledby="h2" hidden>
+  <figure class="plate"><img data-src="assets/img/p02-promising-alternative" width="1122" height="1402" alt="Aarya sitting cross-legged by a window, holding a photo of her old building in one hand and a new tower block in the other, an elevated Metro line behind her."></figure>
+  <div class="panel">
+    <p class="eyebrow">02 · A promising alternative</p>
+    <h2 id="h2" tabindex="-1">Stay, or move farther out?</h2>
+    <p class="story">Aarya could renew near her studio. Or she could take a flat farther away, advertised as Metro-connected.</p>
+    <p class="label-sm">Illustrative monthly rents</p>
+    <div class="slips" role="radiogroup" aria-labelledby="q2">
+      <button type="button" class="slip slip-a" role="radio" aria-checked="false" data-pick="A" onclick="App.pickFirst('A')">
+        <span class="slip-id">Home A</span><span class="slip-title">Renew near the studio</span><span class="slip-rent" data-rent="A"></span><span class="slip-per">a month</span>
+      </button>
+      <button type="button" class="slip slip-b" role="radio" aria-checked="false" data-pick="B" onclick="App.pickFirst('B')">
+        <span class="slip-id">Home B</span><span class="slip-title">Move farther out</span><span class="slip-rent" data-rent="B"></span><span class="slip-per">a month · Metro-connected</span>
+      </button>
+    </div>
+    <p class="gap">Home B’s rent is <b id="rentGap"></b> a month lower.</p>
+    <p class="q" id="q2">On rent alone, which would you choose?</p>
+    <p class="ack" id="ack2" aria-live="polite"></p>
+    <div class="actions">
+      <button type="button" class="back" onclick="App.back()">Back</button>
+      <button type="button" class="primary" id="go3" onclick="App.goStory(2)" disabled>Open the comparison</button>
+    </div>
+  </div>
+</section>
+
+<!-- 03 DISCOVERING BETWEEN TIDES -->
+<section class="scene s3" data-scene="2" aria-labelledby="h3" hidden>
+  <figure class="plate phone-plate">
+    <img data-src="assets/img/p03-discovering" width="1122" height="1402" alt="Over Aarya’s shoulder: her teal phone shows a map of Mumbai with two routes to her studio.">
+    <div class="phone" id="phone" aria-hidden="true">
+      <div class="phone-screen">
+        <p class="phone-brand">Between Tides</p>
+        <svg viewBox="0 0 220 300" class="coast" role="img" aria-label="Schematic map: Home A is close to the studio. Home B is farther north. Both routes end at the studio.">
+          <path d="M120 0 C 90 40 70 60 78 100 C 86 140 60 170 64 210 C 68 250 96 270 92 300 L 220 300 L 220 0 Z" class="land"/>
+          <path d="M120 0 C 90 40 70 60 78 100 C 86 140 60 170 64 210 C 68 250 96 270 92 300" class="shore"/>
+          <path d="M168 52 C 160 90 150 120 146 160 C 142 200 138 222 132 238" class="r-b"/>
+          <path d="M118 214 C 124 222 128 230 132 238" class="r-a"/>
+          <circle cx="168" cy="52" r="8" class="o-b"/><text x="182" y="56" class="t">B</text>
+          <circle cx="118" cy="214" r="8" class="o-a"/><text x="96" y="210" class="t">A</text>
+          <rect x="125" y="232" width="14" height="14" class="desk"/><text x="146" y="252" class="t sm">Studio</text>
+        </svg>
+        <p class="phone-cap">Illustrative routes · not to scale</p>
+      </div>
+    </div>
+  </figure>
+  <div class="panel">
+    <p class="eyebrow">03 · Discovering Between Tides</p>
+    <h2 id="h3" tabindex="-1">Look past the rent</h2>
+    <p class="story">Aarya opens Between Tides. It compares homes by the whole journey to work, not just the rent.</p>
+    <button type="button" class="secondary" id="openPhone" aria-expanded="false" onclick="App.openPhone()">Open it on Aarya’s phone</button>
+    <fieldset class="days">
+      <legend>How many days a month does Aarya travel to work?</legend>
+      <div class="presets" data-days-presets></div>
+      <label class="num">Office days <input type="number" min="0" max="31" step="1" inputmode="numeric" data-days-input></label>
+      <p class="days-err" data-days-err aria-live="polite"></p>
+    </fieldset>
+    <p class="returns" data-returns aria-live="polite"></p>
+    <div class="actions">
+      <button type="button" class="back" onclick="App.back()">Back</button>
+      <button type="button" class="primary" onclick="App.goStory(3)">Follow the whole journey</button>
+    </div>
+  </div>
+</section>
+
+<!-- 04 BEYOND THE STATION -->
+<section class="scene s4" data-scene="3" aria-labelledby="h4" hidden>
+  <figure class="plate strip"><img data-src="assets/img/p04-beyond-the-station" width="1122" height="1402" alt="Aarya hurrying along a pavement, checking her watch, with a bus, a footbridge and an elevated train collaged behind her."></figure>
+  <div class="panel wide">
+    <div class="s4-head">
+      <div><p class="eyebrow">04 · Beyond the station</p><h2 id="h4" tabindex="-1">Pull the ticket open</h2></div>
+      <p class="fiction">Fictional story · illustrative rents, fares and journey times</p>
+    </div>
+    <div class="ticket" id="ticket">
+      <div class="ticket-stub" aria-hidden="true"><span>Monthly<br>pass</span><span class="punches" id="punches"></span></div>
+      <div class="ticket-body">
+        <div class="trip-row" data-row="A"></div>
+        <div class="trip-row" data-row="B"></div>
+        <div class="scale" aria-hidden="true"><span>0 min</span><span id="scaleMax"></span></div>
+      </div>
+      <button type="button" class="ticket-handle" id="pullBtn" onclick="App.pull(1)" aria-label="Pull the ticket open one more leg"><span aria-hidden="true">Pull</span></button>
+    </div>
+    <div class="reveal-controls">
+      <label class="range">Reveal the journey <input type="range" id="revealRange" min="0" max="5" step="1" value="0"></label>
+      <button type="button" class="secondary" onclick="App.revealAll()">Reveal all legs</button>
+      <span class="reveal-status" id="revealStatus" aria-live="polite"></span>
+    </div>
+    <div class="play-controls" id="playControls">
+      <button type="button" class="secondary" id="playBtn" onclick="App.play()">Play door to desk</button>
+      <label class="range">Minutes since leaving home <input type="range" id="timeRange" min="0" max="84" step="1" value="0"></label>
+      <output id="timeOut" for="timeRange"></output>
+    </div>
+    <div class="s4-foot">
+      <table class="compare" id="compare4"></table>
+      <div class="late">
+        <button type="button" class="toggle" data-late aria-pressed="false" onclick="App.toggleLate()"><span class="knob" aria-hidden="true"></span>What about a late bus?</button>
+        <p class="assume">Adds a 10-minute wait for Home B’s feeder bus on the way to work, once each office day. Fares and the trip home don’t change.</p>
+        <div class="clock" data-clock></div>
+        <div class="actions">
+          <button type="button" class="back" onclick="App.back()">Back</button>
+          <button type="button" class="primary" onclick="App.goStory(4)">See a month of this</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 05 THE HIDDEN COST -->
+<section class="scene s5" data-scene="4" aria-labelledby="h5" hidden>
+  <figure class="plate"><img data-src="assets/img/p05-hidden-cost" width="1122" height="1402" alt="Aarya resting her chin on her hand beside a large collaged clock filled with tickets, coins and sketches of the sea."></figure>
+  <div class="panel receipt-panel">
+    <div class="receipt" id="receipt">
+      <p class="eyebrow">05 · The hidden cost</p>
+      <h2 id="h5" tabindex="-1">A month of this</h2>
+      <p class="fiction">Fictional story · illustrative rents, fares and journey times</p>
+      <dl class="lines" id="gapLines"></dl>
+      <table class="month" id="monthTable"></table>
+      <p class="verdict" id="verdict" aria-live="polite"></p>
+      <p class="incl">Included: rent, plus one-way fares there and back on each office day. Not included: deposits, brokerage, utilities and maintenance. Time and money are shown separately.</p>
+    </div>
+    <div class="side">
+      <fieldset class="days compact">
+        <legend>Office days this month</legend>
+        <div class="presets" data-days-presets></div>
+        <label class="num">Days <input type="number" min="0" max="31" step="1" inputmode="numeric" data-days-input></label>
+        <p class="days-err" data-days-err aria-live="polite"></p>
+      </fieldset>
+      <button type="button" class="toggle" data-late aria-pressed="false" onclick="App.toggleLate()"><span class="knob" aria-hidden="true"></span>Late bus for Home B</button>
+      <fieldset class="limits" data-limits>
+        <legend>What would you protect?</legend>
+      </fieldset>
+      <ul class="fits" id="fits5" aria-live="polite"></ul>
+      <div class="actions">
+        <button type="button" class="back" onclick="App.back()">Back</button>
+        <button type="button" class="primary" onclick="App.goStory(5)">Could a third home work?</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 06 AN INFORMED CHOICE -->
+<section class="scene s6" data-scene="5" aria-labelledby="h6" hidden>
+  <div class="panel">
+    <div id="choosePane">
+      <p class="eyebrow">06 · An informed choice</p>
+      <h2 id="h6" tabindex="-1">A third home</h2>
+      <p class="story">Aarya visits another flat, on a different line with a direct train. Its rent sits between the other two. Seeing it doesn’t mean signing for it. <span class="fiction">Fictional story · illustrative rents, fares and journey times</span></p>
+      <div class="three" id="three"></div>
+      <details class="limits-inline">
+        <summary>Change what you’d protect</summary>
+        <div data-limits></div>
+      </details>
+      <p class="fit-note" id="fitNote" aria-live="polite"></p>
+      <fieldset class="final">
+        <legend>Which would you sign?</legend>
+        <div class="row"><div class="finals" role="radiogroup" aria-label="Your final choice" id="finals"></div></div>
+        <div class="row"><p class="label-sm" id="reasonLabel">Why?</p><div class="reasons" role="group" aria-labelledby="reasonLabel" id="reasons"></div></div>
+        <label class="note-in" id="noteWrap" hidden>Your note <input type="text" id="noteIn" maxlength="120" autocomplete="off"></label>
+      </fieldset>
+      <div class="actions">
+        <button type="button" class="back" onclick="App.back()">Back</button>
+        <button type="button" class="primary" id="makeTicket" onclick="App.makeTicket()" disabled>Make my ticket</button>
+      </div>
+    </div>
+    <div id="ticketPane" hidden>
+      <div class="final-ticket" id="finalTicket" tabindex="-1"></div>
+      <div class="actions wrap">
+        <button type="button" class="secondary" onclick="App.changeChoice()">Change my choice</button>
+        <button type="button" class="secondary" onclick="App.setMode('calc')">Try my numbers</button>
+        <button type="button" class="primary" onclick="App.printTicket()">Save ticket</button>
+        <button type="button" class="link" onclick="App.downloadTicket()">Download as text</button>
+        <button type="button" class="link" onclick="App.startAgain()">Start again</button>
+      </div>
+      <p class="closing">Which part of your day would you protect?</p>
+      <p class="credit">Anushka Jain · City of Experiences</p>
+    </div>
+  </div>
+  <figure class="plate morning"><img data-src="assets/img/p06-informed-choice" width="1122" height="1402" alt="Aarya walking under a flowering tree past a curved Art Deco building, smiling, with a sketchbook under her arm."></figure>
+</section>
+
+<!-- TRY MY NUMBERS -->
+<section class="calc" id="calc" aria-labelledby="hc" hidden>
+  <div class="calc-head">
+    <div>
+      <p class="eyebrow">Try my numbers</p>
+      <h2 id="hc" tabindex="-1">Compare the home you can afford with the day you’ll actually live</h2>
+      <p class="story">Enter what you know. A blank box counts as unknown, not free. Nothing you type leaves this page.</p>
+    </div>
+    <div class="calc-tools">
+      <button type="button" class="secondary" onclick="Calc.loadSample()">Load Aarya’s example</button>
+      <button type="button" class="link" onclick="Calc.clearAll()">Clear all</button>
+    </div>
+  </div>
+  <div class="calc-shared">
+    <fieldset class="days compact">
+      <legend>Office days a month</legend>
+      <div class="presets" id="cPresets"></div>
+      <label class="num">Days <input type="number" min="0" max="31" step="1" inputmode="numeric" id="cDays"></label>
+      <p class="days-err" id="cDaysErr" aria-live="polite"></p>
+    </fieldset>
+    <fieldset class="limits" id="cLimits"><legend>Limits (optional)</legend></fieldset>
+  </div>
+  <div class="homes" id="cHomes"></div>
+  <button type="button" class="secondary" id="cAdd" onclick="Calc.addHome()">Add a third home</button>
+  <div class="c-results" id="cResults" aria-live="polite"></div>
+  <div class="actions">
+    <button type="button" class="primary" onclick="Calc.print()">Print comparison</button>
+    <button type="button" class="link" onclick="Calc.download()">Download as text</button>
+    <button type="button" class="link" onclick="App.setMode('story')">Back to the story</button>
+  </div>
+  <p class="fine">Assumes the trip home takes the same time and fare as the trip in. A real return trip may differ. Not included: deposits, brokerage, utilities and maintenance.</p>
+</section>
+</main>
+
+<div class="drawer-scrim" id="whyScrim" hidden onclick="App.closeWhy()"></div>
+<aside class="drawer" id="why" role="dialog" aria-modal="true" aria-labelledby="whyTitle" hidden tabindex="-1">
+  <button type="button" class="close" onclick="App.closeWhy()">Close</button>
+  <p class="eyebrow">Why this matters</p>
+  <h2 id="whyTitle">A more connected city can still be harder to live in.</h2>
+  <h3>Mumbai today</h3>
+  <p>Mumbai and the wider region have added major new routes. The first fully underground Metro section opened in 2024, the Atal Setu sea bridge now links Mumbai with Navi Mumbai, and sections of the Coastal Road have opened along the western seafront. My research also raises a separate question: where can people afford to live, and how close can they stay to work?</p>
+  <h3>The insight</h3>
+  <p>A connection is only as useful as the whole journey around it. When someone moves farther from work for a lower rent, the walk, the wait, the feeder bus and the interchange all come with them. My research raises this question. It does not show how often it happens, or that any particular project has moved people.</p>
+  <h3>How this shaped the tool</h3>
+  <p>Rent is the first number you see, so it comes first here too. Then every leg of the trip gets its own space on a common scale, because walking and waiting are part of the journey. The monthly view repeats the trip as many times as you really make it. The tool never picks a winner. You decide what you can live with.</p>
+  <h3>How this is calculated</h3>
+  <p>Monthly travel spending is two one-way fares for each office day. The monthly cost shown is rent plus that spending. Monthly travel time is two one-way trips for each office day, plus the optional late-bus wait on the way to work. With zero office days, travel spending and time are zero and the trip limit doesn’t apply. The return trip is assumed to match the trip in, which won’t always be true. Deposits, brokerage, utilities and maintenance are not included.</p>
+  <p class="fine">Aarya, her homes and her journeys are fictional. The trains, buses and Metro in her story are not real lines, and the numbers are illustrative.</p>
+  <h3>Sources</h3>
+  <ul class="sources">
+    <li><a href="https://www.jica.go.jp/english/overseas/india/information/press/2024/1553037_53431.html" target="_blank" rel="noopener">JICA: Mumbai Metro Line 3 Phase 1, Aarey to BKC, opened 5 October 2024 as the city’s first fully underground Metro</a></li>
+    <li><a href="https://pib.gov.in/PressReleasePage.aspx?PRID=1995650" target="_blank" rel="noopener">Press Information Bureau: Atal Setu, a 21.8 km bridge from Sewri to Nhava Sheva, inaugurated 12 January 2024</a></li>
+    <li><a href="https://newsonair.gov.in/maharashtra-cm-eknath-shinde-inaugurates-2nd-phase-of-mumbais-coastal-road-from-marine-drive-to-haji-ali/" target="_blank" rel="noopener">All India Radio: Coastal Road sections opened, Worli to Marine Drive in March 2024 and Marine Drive to Haji Ali in June 2024</a></li>
+  </ul>
+</aside>
+
+<div class="print-area" id="printArea" aria-hidden="true"></div>
+
+<script src="js/engine.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
